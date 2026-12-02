@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chicken Road 2 - Enat Games</title>
+  <style>
+    :root {
+      --bg-dark: #0e131f;
+      --panel: #171e2e;
+      --panel-2: #222b3f;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --gold: #facc15;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2d3748;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: #090d16;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+    }
+
+    /* TOP BAR */
+    .top-header {
+      background: #141a29;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      gap: 6px;
+    }
+
+    .lobby-btn {
+      background: #232c42;
+      border: 1px solid #37435e;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .game-logo {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+    .game-logo .two-badge {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* REAL / DEMO MODE SWITCH PILL */
+    .mode-switch-pill {
+      display: flex;
+      background: #0b101b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .mode-tab {
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .mode-tab.active-real {
+      background: #16a34a;
+      color: #fff;
+    }
+    .mode-tab.active-demo {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .balance-badge {
+      background: #1d2538;
+      border: 1px solid #334155;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .balance-badge span.etb {
+      color: var(--gold);
+      font-size: 10.5px;
+    }
+
+    .sound-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #232c42;
+      border: 1px solid #37435e;
+      color: var(--gold);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* LIVE WINS TICKER */
+    .live-ticker-bar {
+      background: #101624;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .ticker-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
+      font-weight: 700;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .red-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      flex-shrink: 0;
+    }
+    .green-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      display: inline-block;
+    }
+    .online-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    /* ROAD STAGE CANVAS */
+    .stage-container {
+      position: relative;
+      width: 100%;
+      height: 335px;
+      background: #334155;
+      overflow: hidden;
+      border-bottom: 2px solid #1e293b;
+    }
+    canvas#roadCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating Crash / Win Banner */
+    .stage-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid var(--gold);
+      padding: 9px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 15;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+    }
+    .stage-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .stage-banner.win {
+      border-color: var(--accent);
+      color: #86efac;
+    }
+    .stage-banner.lose {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* CONTROLS PANEL */
+    .controls-panel {
+      flex: 1;
+      background: var(--panel);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* MIN / AMOUNT / MAX ROW */
+    .bet-stepper-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      gap: 8px;
+      align-items: center;
+      background: #101624;
+      padding: 5px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+    .min-max-btn {
+      height: 40px;
+      background: #232c42;
+      border: 1px solid #37435e;
+      color: #e2e8f0;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .min-max-btn:active { transform: scale(0.96); }
+
+    .bet-amount-input {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #fff;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 900;
+      outline: none;
+    }
+
+    /* QUICK CHIP BUTTONS */
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .chip-btn {
+      background: #222b3f;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .chip-btn.active {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--gold);
+    }
+    .chip-btn span.etb-tag {
+      font-size: 9.5px;
+      background: #334155;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #cbd5e1;
+    }
+
+    /* DIFFICULTY SELECTOR (Easy, Medium, Hard, Extreme) */
+    .difficulty-box {
+      position: relative;
+    }
+    .diff-select-btn {
+      width: 100%;
+      background: #222b3f;
+      border: 1px solid #37435e;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .diff-menu {
+      display: none;
+      position: absolute;
+      bottom: 54px;
+      left: 0;
+      right: 0;
+      background: #1a2234;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.8);
+      z-index: 50;
+    }
+    .diff-menu.open { display: block; }
+    .diff-option {
+      padding: 11px 14px;
+      border-bottom: 1px solid #293548;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .diff-option:last-child { border-bottom: none; }
+    .diff-option:hover, .diff-option.selected {
+      background: #283550;
+    }
+    .diff-option strong {
+      display: block;
+      font-size: 13.5px;
+      color: #fff;
+    }
+    .diff-option small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* PLAY / GO / CASHOUT MAIN ACTION BUTTONS */
+    .action-buttons-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .main-play-btn {
+      flex: 1;
+      height: 54px;
+      border: none;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      box-shadow: 0 5px 0 #14532d, 0 10px 20px rgba(34, 197, 94, 0.35);
+      transition: transform 0.1s;
+    }
+    .main-play-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #14532d;
+    }
+    .main-play-btn.go-mode {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      box-shadow: 0 5px 0 #1e3a8a, 0 10px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .cashout-btn {
+      flex: 1;
+      height: 54px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #000;
+      background: linear-gradient(180deg, #fde047, #eab308);
+      box-shadow: 0 5px 0 #854d0e, 0 10px 20px rgba(234, 179, 8, 0.35);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+    .cashout-btn.visible { display: flex; }
+
+    /* RECENT MULTIPLIERS HISTORY BAR */
+    .history-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 4px;
+      scrollbar-width: none;
+    }
+    .history-strip::-webkit-scrollbar { display: none; }
+    .hist-pill {
+      background: #101624;
+      border: 1px solid #2d3748;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .hist-pill.win { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); }
+    .hist-pill.crash { color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <button type="button" class="lobby-btn" onclick="resetGameToIdle()">← Lobby</button>
+      <div class="game-logo">
+        CHICKEN <span class="two-badge">2</span>
+      </div>
+      <div class="top-right-controls">
+        <div class="mode-switch-pill">
+          <div id="tab-real" class="mode-tab active-real" onclick="switchWalletMode('REAL')">PLAY</div>
+          <div id="tab-demo" class="mode-tab" onclick="switchWalletMode('DEMO')">DEMO</div>
+        </div>
+        <div class="balance-badge">
+          <span id="balance-display">0.00</span>
+          <span class="etb">ETB</span>
+        </div>
+        <button type="button" id="sound-btn" class="sound-btn" onclick="toggleSound()">🔊</button>
+      </div>
+    </header>
+
+    <!-- LIVE WINS TICKER -->
+    <div class="live-ticker-bar">
+      <div class="ticker-left">
+        <span>Live wins:</span>
+        <span class="red-dot"></span>
+        <span id="live-win-text">Henok B. +ETB26.01</span>
+      </div>
+      <div class="online-pill">
+        <span class="green-dot"></span>
+        <span>Online: <strong id="online-count">64</strong></span>
+      </div>
+    </div>
+
+    <!-- GAME ROAD CANVAS -->
+    <div class="stage-container">
+      <canvas id="roadCanvas"></canvas>
+      <div id="stage-banner" class="stage-banner">1.35x</div>
+    </div>
+
+    <!-- CONTROLS PANEL -->
+    <div class="controls-panel">
+      <!-- MIN / AMOUNT / MAX -->
+      <div class="bet-stepper-row">
+        <button type="button" class="min-max-btn" onclick="setBetAmount(10)">MIN</button>
+        <input type="number" id="bet-input" class="bet-amount-input" value="10" min="1" max="5000" oninput="onManualBetChange()" />
+        <button type="button" class="min-max-btn" onclick="setMaxBet()">MAX</button>
+      </div>
+
+      <!-- QUICK BET CHIPS -->
+      <div class="chips-grid">
+        <button type="button" class="chip-btn" onclick="selectChip(this, 1)">1 <span class="etb-tag">ETB</span></button>
+        <button type="button" class="chip-btn" onclick="selectChip(this, 2)">2 <span class="etb-tag">ETB</span></button>
+        <button type="button" class="chip-btn" onclick="selectChip(this, 5)">5 <span class="etb-tag">ETB</span></button>
+        <button type="button" class="chip-btn active" onclick="selectChip(this, 10)">10 <span class="etb-tag">ETB</span></button>
+        <button type="button" class="chip-btn" onclick="selectChip(this, 50)">50 <span class="etb-tag">ETB</span></button>
+      </div>
+
+      <!-- DIFFICULTY SELECTOR -->
+      <div class="difficulty-box">
+        <div id="diff-menu" class="diff-menu">
+          <div class="diff-option" data-mode="easy" onclick="chooseDifficulty('easy')">
+            <div>
+              <strong>Easy (1.15x)</strong>
+              <small>70% unpredictable traffic • Max ~6x</small>
+            </div>
+            <span>🟢</span>
+          </div>
+          <div class="diff-option" data-mode="medium" onclick="chooseDifficulty('medium')">
+            <div>
+              <strong>Medium (1.25x)</strong>
+              <small>70% unpredictable traffic • Max ~6x</small>
+            </div>
+            <span>🟡</span>
+          </div>
+          <div class="diff-option" data-mode="hard" onclick="chooseDifficulty('hard')">
+            <div>
+              <strong>Hard (1.38x)</strong>
+              <small>70% unpredictable traffic • Max ~6x</small>
+            </div>
+            <span>🟠</span>
+          </div>
+          <div class="diff-option selected" data-mode="extreme" onclick="chooseDifficulty('extreme')">
+            <div>
+              <strong>Extreme / Hardcore (1.55x)</strong>
+              <small>70% unpredictable traffic • Max ~6x</small>
+            </div>
+            <span>🔥</span>
+          </div>
+        </div>
+
+        <button type="button" id="diff-trigger-btn" class="diff-select-btn" onclick="toggleDiffMenu()">
+          <span id="current-diff-label">Extreme (Hardcore)</span>
+          <span>▲</span>
+        </button>
+      </div>
+
+      <!-- PLAY / GO & CASHOUT BUTTONS -->
+      <div class="action-buttons-row">
+        <button type="button" id="cashout-btn" class="cashout-btn" onclick="cashOutNow()">
+          <span>CASHOUT</span>
+          <small id="cashout-val-text" style="font-size:12px;">10.00 ETB</small>
+        </button>
+        <button type="button" id="main-play-btn" class="main-play-btn" onclick="handleMainAction()">
+          Play
+        </button>
+      </div>
+
+      <!-- HISTORY STRIP -->
+      <div class="history-strip" id="history-strip"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- DIFFICULTY MODES ---
+    const DIFFICULTIES = {
+      easy: {
+        label: 'Easy',
+        carSpeedMin: 2.6,
+        carSpeedMax: 4.5,
+        multipliers: [1.15, 1.32, 1.52, 1.75, 2.02, 2.35, 2.72, 3.05, 3.50, 4.05, 4.65, 5.30, 6.00, 7.50, 10.00]
+      },
+      medium: {
+        label: 'Medium',
+        carSpeedMin: 3.3,
+        carSpeedMax: 5.4,
+        multipliers: [1.25, 1.50, 1.82, 2.20, 2.65, 3.08, 3.55, 4.10, 4.75, 5.40, 6.10, 7.80, 10.50, 14.00, 20.00]
+      },
+      hard: {
+        label: 'Hard',
+        carSpeedMin: 4.2,
+        carSpeedMax: 6.5,
+        multipliers: [1.38, 1.78, 2.30, 3.00, 3.50, 4.15, 4.90, 5.95, 7.50, 9.80, 13.00, 18.00, 25.00, 35.00, 50.00]
+      },
+      extreme: {
+        label: 'Extreme (Hardcore)',
+        carSpeedMin: 5.0,
+        carSpeedMax: 7.8,
+        multipliers: [1.55, 2.25, 3.05, 4.10, 5.10, 6.05, 8.50, 12.50, 18.50, 28.00, 42.00, 65.00, 100.00, 160.00, 250.00]
+      }
+    };
+
+    // --- WALLET SYNC WITH ENAT GAMES (REAL WALLET vs 10,000 ETB FREE DEMO) ---
+    let walletMode = 'REAL'; // 'REAL' | 'DEMO'
+    let demoBalance = parseFloat(localStorage.getItem('chicken_demo_bal_10k') || '10000');
+
+    function getRealWalletBalance() {
+      try {
+        const cur = JSON.parse(localStorage.getItem('enat_current_v12') || 'null');
+        const allUsers = JSON.parse(localStorage.getItem('enat_users_v12') || '[]');
+        if (cur && cur.phone) {
+          const fresh = allUsers.find(u => u.phone === cur.phone);
+          return fresh ? Number(fresh.balance || 0) : Number(cur.balance || 0);
+        }
+        return Number(localStorage.getItem('chicken_real_fallback_bal') || '0');
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function updateRealWalletBalance(delta) {
+      try {
+        const cur = JSON.parse(localStorage.getItem('enat_current_v12') || 'null');
+        const allUsers = JSON.parse(localStorage.getItem('enat_users_v12') || '[]');
+        if (cur && cur.phone) {
+          const idx = allUsers.findIndex(u => u.phone === cur.phone);
+          if (idx !== -1) {
+            allUsers[idx].balance = Math.max(0, Number((Number(allUsers[idx].balance || 0) + delta).toFixed(2)));
+            cur.balance = allUsers[idx].balance;
+            localStorage.setItem('enat_users_v12', JSON.stringify(allUsers));
+          } else {
+            cur.balance = Math.max(0, Number((Number(cur.balance || 0) + delta).toFixed(2)));
+          }
+          localStorage.setItem('enat_current_v12', JSON.stringify(cur));
+
+          const profits = JSON.parse(localStorage.getItem('enat_profits_v12') || '{}');
+          const d = new Date();
+          const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          profits[k] = Number(((profits[k] || 0) - delta).toFixed(2));
+          localStorage.setItem('enat_profits_v12', JSON.stringify(profits));
+        } else {
+          const prev = Number(localStorage.getItem('chicken_real_fallback_bal') || '0');
+          localStorage.setItem('chicken_real_fallback_bal', Math.max(0, prev + delta).toFixed(2));
+        }
+      } catch (e) {}
+    }
+
+    function getActiveBalance() {
+      return walletMode === 'DEMO' ? demoBalance : getRealWalletBalance();
+    }
+
+    function adjustActiveBalance(delta) {
+      if (walletMode === 'DEMO') {
+        demoBalance = Math.max(0, Number((demoBalance + delta).toFixed(2)));
+        localStorage.setItem('chicken_demo_bal_10k', demoBalance.toFixed(2));
+      } else {
+        updateRealWalletBalance(delta);
+      }
+      updateBalanceUI();
+    }
+
+    function switchWalletMode(mode) {
+      if (gameState === 'PLAYING') return;
+      walletMode = mode;
+      document.getElementById('tab-real').className = 'mode-tab ' + (mode === 'REAL' ? 'active-real' : '');
+      document.getElementById('tab-demo').className = 'mode-tab ' + (mode === 'DEMO' ? 'active-demo' : '');
+      updateBalanceUI();
+      if (mode === 'DEMO') {
+        showStageBanner(`DEMO: ${demoBalance.toFixed(0)} ETB`, '');
+      }
+    }
+
+    function updateBalanceUI() {
+      document.getElementById('balance-display').textContent = getActiveBalance().toFixed(2);
+    }
+
+    window.addEventListener('storage', () => {
+      if (walletMode === 'REAL') updateBalanceUI();
+    });
+
+    // --- GAME STATE & STRICT 70% UNPREDICTABLE CRASH AI ---
+    let currentMode = 'extreme';
+    let currentBet = 10;
+    let gameState = 'IDLE'; // IDLE | PLAYING | CRASHED | WON
+    let currentStep = 0; // 0 = starting sidewalk, 1..15 = road lanes
+    let roundMaxSafeStep = 0;
+    let currentMultiplier = 1.00;
+    let cameraOffsetX = 0;
+    let targetCameraOffsetX = 0;
+    let chickenVisualX = 0;
+    let chickenHopOffset = 0;
+    let chickenIsSquashed = false;
+    let resetTimer = null;
+    let roundHistory = [
+      { mult: '3.05x', win: true },
+      { mult: '1.32x', win: false },
+      { mult: '4.10x', win: true },
+      { mult: '1.52x', win: false },
+      { mult: '6.00x', win: true }
+    ];
+
+    /**
+     * Strict 70% Unpredictable Crash Distribution across ALL modes (Easy, Medium, Hard, Extreme):
+     * - Delaying/waiting DOES NOT grant extra safe steps!
+     * - 70% of rounds crash unpredictably on Step 1, Step 2, or Step 3 (e.g., lets 1-2 cars pass, then 3rd car hits!)
+     * - 12% reach up to ~3x, then crash
+     * - 10% reach up to ~4x, then crash
+     * -  7% reach up to ~6x, then crash
+     * -  1% (1 in 100 rounds) can reach the very end (Step 15)
+     */
+    function computeRoundMaxSafeStep(mode) {
+      const mults = DIFFICULTIES[mode].multipliers;
+      const r = Math.random();
+
+      const stepUpToMultiplier = (targetX) => {
+        let best = 1;
+        for (let i = 0; i < mults.length; i++) {
+          if (mults[i] <= targetX) best = i + 1;
+        }
+        return best;
+      };
+
+      if (r < 0.70) {
+        // 70% unpredictable crash across first 3 steps:
+        // Sometimes hits immediately (step 1), sometimes after 1 safe step (step 2), sometimes after 2 safe steps (step 3)
+        const pattern = Math.random();
+        if (pattern < 0.30) return 0; // Crashes on step 1
+        if (pattern < 0.68) return 1; // Passes 1st lane, crashes on 2nd lane
+        return 2;                     // Passes 2 lanes, crashes on 3rd lane
+      } else if (r < 0.82) {
+        return stepUpToMultiplier(3.15);
+      } else if (r < 0.92) {
+        return stepUpToMultiplier(4.20);
+      } else if (r < 0.99) {
+        return stepUpToMultiplier(6.15);
+      } else {
+        return TOTAL_STEPS; // Strictly 1% (1 in 100) reaches the end
+      }
+    }
+
+    // --- UPBEAT CHEERFUL ARCADE MUSIC & REALISTIC CHICKEN "KWAK-KWAK" SQUAWK ---
+    let audioCtx = null;
+    let soundOn = true;
+    let musicInterval = null;
+    let musicStep = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    document.addEventListener('pointerdown', () => {
+      initAudio();
+      startFunArcadeMusic();
+    }, { once: true });
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) {
+        initAudio();
+        startFunArcadeMusic();
+      } else {
+        stopFunArcadeMusic();
+      }
+    }
+
+    function startFunArcadeMusic() {
+      if (!soundOn || musicInterval) return;
+      initAudio();
+      const upbeatNotes = [
+        523.25, 659.25, 783.99, 659.25,
+        587.33, 739.99, 880.00, 739.99,
+        659.25, 783.99, 1046.50, 783.99,
+        587.33, 659.25, 783.99, 523.25
+      ];
+      musicInterval = setInterval(() => {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freq = upbeatNotes[musicStep % upbeatNotes.length];
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.028, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+
+        if (musicStep % 2 === 0) {
+          const bass = audioCtx.createOscillator();
+          const bGain = audioCtx.createGain();
+          bass.type = 'triangle';
+          bass.frequency.setValueAtTime(freq / 4, now);
+          bGain.gain.setValueAtTime(0.001, now);
+          bGain.gain.exponentialRampToValueAtTime(0.022, now + 0.02);
+          bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.20);
+          bass.connect(bGain);
+          bGain.connect(audioCtx.destination);
+          bass.start(now);
+          bass.stop(now + 0.22);
+        }
+
+        musicStep++;
+      }, 280);
+    }
+
+    function stopFunArcadeMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    function playChickenHopCluck() {
+      if (!soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(530, now + 0.14);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playChickenKwakSquawk() {
+      if (!soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const syllables = [
+        { offset: 0.00, dur: 0.13, startF: 460, peakF: 740, endF: 360, vol: 0.25 },
+        { offset: 0.14, dur: 0.14, startF: 440, peakF: 710, endF: 330, vol: 0.24 },
+        { offset: 0.29, dur: 0.34, startF: 410, peakF: 680, endF: 210, vol: 0.28 }
+      ];
+
+      syllables.forEach(s => {
+        const t0 = audioCtx.currentTime + s.offset;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const bandpass = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+
+        osc1.frequency.setValueAtTime(s.startF, t0);
+        osc1.frequency.exponentialRampToValueAtTime(s.peakF, t0 + s.dur * 0.32);
+        osc1.frequency.exponentialRampToValueAtTime(s.endF, t0 + s.dur);
+
+        osc2.frequency.setValueAtTime(s.startF * 1.03, t0);
+        osc2.frequency.exponentialRampToValueAtTime(s.peakF * 1.03, t0 + s.dur * 0.32);
+        osc2.frequency.exponentialRampToValueAtTime(s.endF * 0.98, t0 + s.dur);
+
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(1250, t0);
+        bandpass.Q.setValueAtTime(3.6, t0);
+
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(s.vol, t0 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + s.dur);
+
+        osc1.connect(bandpass);
+        osc2.connect(bandpass);
+        bandpass.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + s.dur + 0.02);
+        osc2.stop(t0 + s.dur + 0.02);
+      });
+    }
+
+    function playCashoutWinSound() {
+      if (!soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, i) => {
+        const now = audioCtx.currentTime + i * 0.08;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      });
+    }
+
+    // --- LIVE WINS TICKER ---
+    const samplePlayers = ['Henok B.', 'Sara M.', 'Yonas T.', 'Mimi A.', 'Dawit K.', 'Tigist G.', 'Abel R.', 'Liya G.'];
+    setInterval(() => {
+      const p = samplePlayers[Math.floor(Math.random() * samplePlayers.length)];
+      const amt = (3 + Math.random() * 65).toFixed(2);
+      document.getElementById('live-win-text').textContent = `${p} +ETB${amt}`;
+      document.getElementById('online-count').textContent = 56 + Math.floor(Math.random() * 14);
+    }, 3200);
+
+    // --- UI HELPERS ---
+    function setBetAmount(val) {
+      if (gameState === 'PLAYING') return;
+      currentBet = Math.max(1, Math.min(5000, Number(val) || 1));
+      document.getElementById('bet-input').value = currentBet;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        const chipVal = parseInt(btn.textContent, 10);
+        btn.classList.toggle('active', chipVal === currentBet);
+      });
+    }
+
+    function setMaxBet() {
+      if (gameState === 'PLAYING') return;
+      const maxVal = Math.max(1, Math.min(5000, Math.floor(getActiveBalance())));
+      setBetAmount(maxVal);
+    }
+
+    function selectChip(el, val) {
+      if (gameState === 'PLAYING') return;
+      setBetAmount(val);
+    }
+
+    function onManualBetChange() {
+      if (gameState === 'PLAYING') return;
+      const v = parseFloat(document.getElementById('bet-input').value);
+      currentBet = isNaN(v) ? 1 : Math.max(1, v);
+    }
+
+    function toggleDiffMenu() {
+      if (gameState === 'PLAYING') return;
+      document.getElementById('diff-menu').classList.toggle('open');
+    }
+
+    function chooseDifficulty(mode) {
+      if (gameState === 'PLAYING') return;
+      currentMode = mode;
+      document.getElementById('current-diff-label').textContent = DIFFICULTIES[mode].label;
+      document.querySelectorAll('.diff-option').forEach(opt => {
+        opt.classList.toggle('selected', opt.dataset.mode === mode);
+      });
+      document.getElementById('diff-menu').classList.remove('open');
+      initTrafficLanes();
+    }
+
+    function showStageBanner(text, type = '') {
+      const b = document.getElementById('stage-banner');
+      b.textContent = text;
+      b.className = 'stage-banner show ' + type;
+      clearTimeout(showStageBanner._t);
+      showStageBanner._t = setTimeout(() => {
+        b.classList.remove('show');
+      }, 2000);
+    }
+
+    function renderHistoryStrip() {
+      const el = document.getElementById('history-strip');
+      el.innerHTML = roundHistory.map(h =>
+        `<span class="hist-pill ${h.win ? 'win' : 'crash'}">${h.mult}</span>`
+      ).join('');
+    }
+
+    // --- ROAD CANVAS & ERRATIC UNPREDICTABLE TRAFFIC SIMULATION ---
+    const canvas = document.getElementById('roadCanvas');
+    const ctx = canvas.getContext('2d');
+    const SIDEWALK_W = 116;
+    const LANE_W = 110;
+    const TOTAL_STEPS = 15;
+    let lanes = [];
+
+    const CAR_STYLES = [
+      { body: '#facc15', roof: '#eab308', accent: '#1e293b', label: 'TAXI', type: 'taxi' },
+      { body: '#16a34a', roof: '#15803d', accent: '#dcfce7', label: 'CARGO', type: 'truck' },
+      { body: '#dc2626', roof: '#b91c1c', accent: '#ffffff', label: 'SPORT', type: 'sport' },
+      { body: '#2563eb', roof: '#1d4ed8', accent: '#93c5fd', label: 'BUS', type: 'van' }
+    ];
+
+    // Each lane has a shuffled sequence of car waves (fast bursts, slow decoys, sudden double-cars)
+    function initTrafficLanes() {
+      const cfg = DIFFICULTIES[currentMode];
+      lanes = [];
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const style = CAR_STYLES[(i + Math.floor(Math.random() * 4)) % CAR_STYLES.length];
+        const baseSpeed = cfg.carSpeedMin + Math.random() * (cfg.carSpeedMax - cfg.carSpeedMin);
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        lanes.push({
+          stepIndex: i + 1,
+          style,
+          baseSpeed,
+          speed: baseSpeed * dir,
+          dir,
+          carY: Math.random() * 340,
+          passCount: 0,
+          burstThreshold: 1 + Math.floor(Math.random() * 3), // 1, 2, or 3 cars before sudden speed shift
+          blocked: false,
+          crashCarY: null
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function resetGameToIdle() {
+      clearTimeout(resetTimer);
+      gameState = 'IDLE';
+      currentStep = 0;
+      currentMultiplier = 1.00;
+      targetCameraOffsetX = 0;
+      chickenIsSquashed = false;
+      initTrafficLanes();
+      updateActionButtons();
+    }
+
+    function updateActionButtons() {
+      const playBtn = document.getElementById('main-play-btn');
+      const cashBtn = document.getElementById('cashout-btn');
+      const cashVal = document.getElementById('cashout-val-text');
+
+      if (gameState === 'PLAYING') {
+        playBtn.textContent = 'GO →';
+        playBtn.classList.add('go-mode');
+        if (currentStep > 0) {
+          cashBtn.classList.add('visible');
+          cashVal.textContent = (currentBet * currentMultiplier).toFixed(2) + ' ETB';
+        } else {
+          cashBtn.classList.remove('visible');
+        }
+      } else {
+        playBtn.textContent = 'Play';
+        playBtn.classList.remove('go-mode');
+        cashBtn.classList.remove('visible');
+      }
+    }
+
+    function handleMainAction() {
+      initAudio();
+      startFunArcadeMusic();
+      document.getElementById('diff-menu').classList.remove('open');
+
+      if (gameState !== 'PLAYING') {
+        clearTimeout(resetTimer);
+        const amt = parseFloat(document.getElementById('bet-input').value);
+        const availableBal = getActiveBalance();
+
+        if (isNaN(amt) || amt < 1) {
+          showStageBanner('ትክክለኛ መጠን ያስገቡ!', 'lose');
+          return;
+        }
+        if (availableBal < amt) {
+          if (walletMode === 'DEMO') {
+            showStageBanner('የDemo 10,000 ETB አልቋል! PLAY ይምረጡ', 'lose');
+          } else {
+            showStageBanner('በዋሌትዎ በቂ ቀሪ ሂሳብ የለም!', 'lose');
+          }
+          return;
+        }
+
+        currentBet = amt;
+        adjustActiveBalance(-currentBet);
+
+        gameState = 'PLAYING';
+        currentStep = 0;
+        currentMultiplier = 1.00;
+        roundMaxSafeStep = computeRoundMaxSafeStep(currentMode);
+        targetCameraOffsetX = 0;
+        chickenIsSquashed = false;
+        initTrafficLanes();
+        updateActionButtons();
+        advanceChickenStep();
+      } else {
+        advanceChickenStep();
+      }
+    }
+
+    function advanceChickenStep() {
+      if (gameState !== 'PLAYING') return;
+      if (currentStep >= TOTAL_STEPS) {
+        cashOutNow();
+        return;
+      }
+
+      // Strictly enforce predetermined round outcome—waiting/delaying NEVER bypasses the 70% crash rate
+      const nextStep = currentStep + 1;
+      const cfg = DIFFICULTIES[currentMode];
+      const nextMult = cfg.multipliers[nextStep - 1];
+      const survived = nextStep <= roundMaxSafeStep;
+
+      currentStep = nextStep;
+      chickenHopOffset = -20;
+
+      if (currentStep >= 2) {
+        targetCameraOffsetX = (currentStep - 1) * LANE_W;
+      }
+
+      const laneObj = lanes[currentStep - 1];
+      if (!survived) {
+        gameState = 'CRASHED';
+        chickenIsSquashed = true;
+        if (laneObj) {
+          laneObj.crashCarY = canvas.height * 0.50;
+        }
+        playChickenKwakSquawk();
+        roundHistory.unshift({ mult: nextMult.toFixed(2) + 'x', win: false });
+        if (roundHistory.length > 10) roundHistory.pop();
+        renderHistoryStrip();
+        showStageBanner(`💥 ቋቅ! ተገጨ (${nextMult.toFixed(2)}x)`, 'lose');
+        updateActionButtons();
+
+        resetTimer = setTimeout(() => {
+          resetGameToIdle();
+        }, 1450);
+      } else {
+        playChickenHopCluck();
+        currentMultiplier = nextMult;
+        if (laneObj) laneObj.blocked = true;
+        showStageBanner(`${currentMultiplier.toFixed(2)}x`, '');
+        updateActionButtons();
+
+        if (currentStep === TOTAL_STEPS) {
+          cashOutNow();
+        }
+      }
+    }
+
+    function cashOutNow() {
+      if (gameState !== 'PLAYING' || currentStep <= 0) return;
+      const winAmount = Number((currentBet * currentMultiplier).toFixed(2));
+      adjustActiveBalance(winAmount);
+
+      gameState = 'WON';
+      playCashoutWinSound();
+      roundHistory.unshift({ mult: currentMultiplier.toFixed(2) + 'x', win: true });
+      if (roundHistory.length > 10) roundHistory.pop();
+      renderHistoryStrip();
+      showStageBanner(`🎉 +${winAmount.toFixed(2)} ETB (${currentMultiplier.toFixed(2)}x)`, 'win');
+      updateActionButtons();
+
+      resetTimer = setTimeout(() => {
+        resetGameToIdle();
+      }, 1500);
+    }
+
+    // --- REALISTIC DRAWING FUNCTIONS ---
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawSidewalk(worldX, h) {
+      ctx.fillStyle = '#3f7d20';
+      ctx.fillRect(worldX, 0, 36, h);
+
+      for (let by = 26; by < h; by += 84) {
+        ctx.fillStyle = '#1e4610';
+        ctx.beginPath();
+        ctx.arc(worldX + 17, by + 4, 19, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#65a30d';
+        ctx.beginPath();
+        ctx.arc(worldX + 14, by, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(worldX + 11, by - 4, 2.5, 0, Math.PI * 2);
+        ctx.arc(worldX + 20, by + 3, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const paveX = worldX + 36;
+      const paveW = SIDEWALK_W - 46;
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillRect(paveX, 0, paveW, h);
+
+      ctx.strokeStyle = '#6b7280';
+      ctx.lineWidth = 1.5;
+      for (let ty = 0; ty < h; ty += 42) {
+        ctx.beginPath();
+        ctx.moveTo(paveX, ty);
+        ctx.lineTo(paveX + paveW, ty);
+        ctx.stroke();
+      }
+
+      const curbX = worldX + SIDEWALK_W - 10;
+      for (let cy = 0; cy < h; cy += 28) {
+        ctx.fillStyle = (Math.floor(cy / 28) % 2 === 0) ? '#e2e8f0' : '#ef4444';
+        ctx.fillRect(curbX, cy, 10, 28);
+      }
+    }
+
+    function drawRealisticVehicle(x, y, style, dir) {
+      const isLong = style.type === 'truck' || style.type === 'van';
+      const carW = 54;
+      const carH = isLong ? 104 : 84;
+
+      ctx.save();
+      ctx.translate(x, y);
+      if (dir < 0) ctx.rotate(Math.PI);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      drawRoundRect(-carW / 2 + 5, -carH / 2 + 6, carW, carH, 14);
+      ctx.fill();
+
+      ctx.fillStyle = style.body;
+      drawRoundRect(-carW / 2, -carH / 2, carW, carH, 14);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      drawRoundRect(-carW / 2 + 6, carH / 2 - 30, carW - 12, 16, 5);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      drawRoundRect(-carW / 2 + 8, -carH / 2 + 10, carW - 16, 11, 4);
+      ctx.fill();
+
+      ctx.fillStyle = style.roof;
+      drawRoundRect(-carW / 2 + 6, -carH / 2 + 25, carW - 12, carH - 58, 7);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-16, -4, 32, 11);
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(style.label, 0, 4);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-carW / 2 + 7, carH / 2 - 3, 10, 4);
+      ctx.fillRect(carW / 2 - 17, carH / 2 - 3, 10, 4);
+
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-carW / 2 + 7, -carH / 2, 10, 3);
+      ctx.fillRect(carW / 2 - 17, -carH / 2, 10, 3);
+
+      ctx.restore();
+    }
+
+    function drawSafetyBarrier(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#f97316';
+      drawRoundRect(-24, -9, 48, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-14, -9, 7, 18);
+      ctx.fillRect(7, -9, 7, 18);
+      ctx.restore();
+    }
+
+    function drawRealisticChicken(x, y, squashed) {
+      ctx.save();
+      ctx.translate(x, y + chickenHopOffset);
+
+      if (squashed) {
+        ctx.scale(1.45, 0.38);
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, 23, 21, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-6, 14); ctx.lineTo(-6, 23);
+      ctx.lineTo(-11, 25); ctx.moveTo(-6, 23); ctx.lineTo(-3, 26);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(6, 14); ctx.lineTo(6, 23);
+      ctx.lineTo(2, 26); ctx.moveTo(6, 23); ctx.lineTo(11, 25);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(-20, -2, 9, 5, -0.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      const bodyGrad = ctx.createRadialGradient(2, 0, 4, 0, 4, 22);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(1, '#e2e8f0');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 21, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.ellipse(-3, 5, 11, 7.5, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(6, -13, 14.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(1, -27, 4.8, 0, Math.PI * 2);
+      ctx.arc(6.5, -29, 5.5, 0, Math.PI * 2);
+      ctx.arc(12, -27, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (squashed) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(9, -18); ctx.lineTo(14, -13);
+        ctx.moveTo(14, -18); ctx.lineTo(9, -13);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(11.5, -15, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(12.8, -15, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(18, -14);
+      ctx.lineTo(29, -10);
+      ctx.lineTo(18, -9);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(18, -9);
+      ctx.lineTo(26, -7);
+      ctx.lineTo(18, -5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.ellipse(17, -2, 3.5, 5, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      cameraOffsetX += (targetCameraOffsetX - cameraOffsetX) * 0.16;
+      if (chickenHopOffset < 0) {
+        chickenHopOffset += 2.2;
+        if (chickenHopOffset > 0) chickenHopOffset = 0;
+      }
+
+      const cfg = DIFFICULTIES[currentMode];
+      const worldStartX = -cameraOffsetX;
+
+      drawSidewalk(worldStartX, h);
+
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const laneX = worldStartX + SIDEWALK_W + i * LANE_W;
+        const lane = lanes[i];
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(laneX, 0, LANE_W, h);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([16, 16]);
+        ctx.beginPath();
+        ctx.moveTo(laneX + LANE_W, 0);
+        ctx.lineTo(laneX + LANE_W, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const multVal = cfg.multipliers[i];
+        const isPassed = (i + 1) <= currentStep && gameState !== 'CRASHED';
+        const pillW = 68;
+        const pillH = 30;
+        const pillX = laneX + (LANE_W - pillW) / 2;
+        const pillY = h * 0.50 - pillH / 2;
+
+        ctx.fillStyle = isPassed ? '#16a34a' : 'rgba(15, 23, 42, 0.88)';
+        drawRoundRect(pillX, pillY, pillW, pillH, 8);
+        ctx.fill();
+        ctx.strokeStyle = isPassed ? '#86efac' : '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(multVal.toFixed(2) + 'x', laneX + LANE_W / 2, pillY + 20);
+
+        if (lane) {
+          if (lane.crashCarY !== null) {
+            drawRealisticVehicle(laneX + LANE_W / 2, lane.crashCarY, lane.style, 1);
+          } else if (!lane.blocked) {
+            lane.carY += lane.speed;
+            const wrapped = (lane.speed > 0 && lane.carY > h + 75) || (lane.speed < 0 && lane.carY < -75);
+            if (wrapped) {
+              lane.passCount++;
+              // Erratic speed shift after 1, 2, or 3 cars pass so players cannot time it easily
+              if (lane.passCount >= lane.burstThreshold) {
+                lane.passCount = 0;
+                lane.burstThreshold = 1 + Math.floor(Math.random() * 3);
+                const newSpd = cfg.carSpeedMin + Math.random() * (cfg.carSpeedMax - cfg.carSpeedMin) * 1.25;
+                lane.speed = newSpd * lane.dir;
+              }
+              lane.carY = lane.speed > 0 ? -75 : h + 75;
+            }
+            drawRealisticVehicle(laneX + LANE_W / 2, lane.carY, lane.style, lane.dir);
+          } else {
+            drawSafetyBarrier(laneX + LANE_W / 2, h * 0.50 - 38);
+          }
+        }
+      }
+
+      const finishX = worldStartX + SIDEWALK_W + TOTAL_STEPS * LANE_W;
+      drawSidewalk(finishX, h);
+
+      const targetChickX = currentStep === 0
+        ? (worldStartX + SIDEWALK_W * 0.62)
+        : (worldStartX + SIDEWALK_W + (currentStep - 0.5) * LANE_W);
+
+      if (chickenVisualX === 0) chickenVisualX = targetChickX;
+      chickenVisualX += (targetChickX - chickenVisualX) * 0.25;
+
+      drawRealisticChicken(chickenVisualX, h * 0.50, chickenIsSquashed);
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // --- INIT ---
+    window.onload = () => {
+      resizeCanvas();
+      updateBalanceUI();
+      initTrafficLanes();
+      renderHistoryStrip();
+      updateActionButtons();
+      requestAnimationFrame(renderLoop);
+    };
+  </script>
+</body>
+</html>
